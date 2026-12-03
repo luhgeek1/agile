@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="park-document">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f2e8">
@@ -9,21 +9,45 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="discoveries.css">
   <link rel="stylesheet" href="child-play.css">
+  <link rel="stylesheet" href="/navigation.css">
+  <script src="navigation.js" type="module"></script>
   <script src="game.js" type="module"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Перейти к игре</a>
-  <header class="header">
-    <a class="brand" href="/app" aria-label="Моя копилка"><img src="/brand/logo.webp" width="116" height="66" alt=""></a>
-    <nav class="game-global-nav" aria-label="Основная навигация">
-      <a href="/app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg><span>Копилка</span></a>
-      <a href="/app/goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Цель</span></a>
-      <a href="/app/activities"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2 7 8l-6 2 6 2 2 6 2-6 6-2-6-2zm8 13 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg><span>Задания</span></a>
-      <a href="/game/index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h6m-3-3v6m7-3h.01m3 0h.01"/></svg><span>Игра</span></a>
-    </nav>
-    <button class="help-button" data-nav="help" aria-label="Как играть">?</button>
+  <a class="skip-link" href="#main">К содержимому</a>
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="/app" aria-label="Коплю — Трачу — Помогаю, главная">
+        <span class="brand"><img class="brand-image" src="/brand/logo.webp" width="720" height="409" alt="Коплю — Трачу — Помогаю"></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Основная навигация"></nav>
+      <div class="header-actions">
+        <a class="parent-link" href="/app/parent" aria-label="Родителям">
+          <svg width="20" height="20" aria-hidden="true"><use href="/brand/navigation.svg#users"></use></svg>
+          <span>Родителям</span>
+        </a>
+        <a class="icon-button settings-link" href="/app/settings" aria-label="Настройки и справка">
+          <svg width="21" height="21" aria-hidden="true"><use href="/brand/navigation.svg#settings"></use></svg>
+        </a>
+        <span class="avatar" role="img" aria-label="Профиль">
+          <svg width="18" height="18" aria-hidden="true"><use href="/brand/navigation.svg#profile"></use></svg>
+        </span>
+      </div>
+    </div>
   </header>
-  <main id="main" tabindex="-1"></main>
+  <div class="demo-strip" hidden>
+    <div>
+      <span class="demo-dot"></span>
+      <a href="/app/settings">Демо</a>
+      <button class="icon-button demo-strip-close" type="button" aria-label="Закрыть сообщение о демо-пространстве">
+        <svg width="18" height="18" aria-hidden="true"><use href="/brand/navigation.svg#close"></use></svg>
+      </button>
+    </div>
+  </div>
+  <main id="main" tabindex="-1">
+    <button class="text-button park-help" type="button" data-nav="help">Как играть</button>
+  </main>
+  <nav class="mobile-nav" aria-label="Навигация на телефоне"></nav>
   <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div><button class="icon-button close-modal" aria-label="Закрыть окно">×</button></dialog>
   <div class="sr-only" id="announce" role="status" aria-live="polite"></div>
 </body>

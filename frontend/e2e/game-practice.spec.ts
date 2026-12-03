@@ -1,6 +1,38 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
+test('the game report keeps access when returning to the cabinet and locks before settings', async ({
+  page,
+}) => {
+  await page.request.post('/api/demo?role=parent')
+  const access = await page.request.post('/api/demo/parent', { data: { pin: '0639', setup: true } })
+  expect(access.ok()).toBe(true)
+  await page.goto('/game/index.html#parents')
+  const report = page.getByRole('button', { name: 'Скачать результаты' })
+  await expect(report).toBeVisible()
+  const header = page.getByRole('banner')
+  await header.getByRole('link', { name: 'Родителям' }).click()
+  await expect(page.getByRole('heading', { name: 'Копилка ребёнка' })).toBeVisible()
+  expect((await (await page.request.get('/api/demo/parent')).json()).unlocked).toBe(true)
+  await page.getByRole('link', { name: 'Прогресс в игре' }).click()
+  await expect(report).toBeVisible()
+
+  await page.route('**/api/demo/parent', async (route) => {
+    if (route.request().method() === 'DELETE') await route.fulfill({ status: 503 })
+    else await route.continue()
+  })
+  const settings = header.getByRole('link', { name: 'Настройки и справка' })
+  await settings.click()
+  const error = page.getByRole('dialog', { name: 'Кабинет пока открыт' })
+  await expect(error).toBeVisible()
+  await expect(page).toHaveURL(/#parents$/)
+  await error.getByRole('button', { name: 'Понятно' }).click()
+  await page.unroute('**/api/demo/parent')
+  await settings.click()
+  await expect(page.getByRole('heading', { name: 'Справка и настройки' })).toBeVisible()
+  expect((await (await page.request.get('/api/demo/parent')).json()).unlocked).toBe(false)
+})
+
 test('practice persists, awards one badge, preserves money and resets only game data', async ({
   page,
 }) => {

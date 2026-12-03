@@ -122,7 +122,11 @@ for (const [width, height] of viewports) {
     await page.locator('[data-practice-answer="0"]').click()
     await inspect('feedback')
     await page.locator('[data-nav="map"]').click()
-    await expect(page.getByRole('navigation', { name: 'Основная навигация' })).toBeVisible()
+    await expect(
+      page.getByRole('navigation', {
+        name: width < 768 ? 'Навигация на телефоне' : 'Основная навигация',
+      }),
+    ).toBeVisible()
     expect(errors).toEqual([])
   })
 }

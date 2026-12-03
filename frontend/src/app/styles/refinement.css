@@ -9,7 +9,7 @@
 @keyframes page-arrive { from { opacity: .8; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .button, .icon-button, .task-row, .section-add, .category-option, .illustration-picker button,
-.action-tabs button, .quick-amounts button, .desktop-nav a, .mobile-nav a, .parent-link {
+.action-tabs button, .quick-amounts button {
   transition:
     background-color var(--motion-quick) ease,
     border-color var(--motion-quick) ease,
@@ -18,20 +18,9 @@
     scale var(--motion-quick) var(--motion-out);
 }
 :is(.button, .icon-button, .task-row, .section-add, .category-option, .illustration-picker button,
-.action-tabs button, .quick-amounts button, .parent-link):active:not(:disabled) {
+.action-tabs button, .quick-amounts button):active:not(:disabled) {
   scale: .98;
   transition-duration: var(--motion-press);
-}
-.desktop-nav, .mobile-nav { isolation: isolate; }
-.desktop-nav a, .mobile-nav a { position: relative; }
-.desktop-nav a.active, .mobile-nav a.active { background: transparent; }
-.nav-active-fill {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--save-soft);
-  pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .task-progress-track > span { transition: transform var(--motion-move) var(--motion-out); }
@@ -81,7 +70,7 @@
 @media (prefers-reduced-motion: reduce) {
   .page, .dialog-content[data-state], .dialog-overlay[data-state] { animation: none; }
   :is(.button, .icon-button, .task-row, .section-add, .category-option, .illustration-picker button,
-  .action-tabs button, .quick-amounts button, .parent-link):active:not(:disabled) {
+  .action-tabs button, .quick-amounts button):active:not(:disabled) {
     scale: none;
     transform: none;
   }

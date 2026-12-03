@@ -8,29 +8,19 @@ import { api, ApiError } from '@/shared/api'
 import type { Activity } from '@/shared/api/contracts'
 import { ErrorState, Loading, Logo, Modal } from '@/shared/ui'
 import { useQuery } from '@tanstack/react-query'
-import {
-  CircleHelp,
-  Gamepad2,
-  Home as HomeIcon,
-  Settings,
-  Sparkles,
-  Target,
-  Users,
-  X,
-} from 'lucide-react'
+import { CircleHelp, Settings, Users, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useState, type PropsWithChildren } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 
 import { ProductStateContext, type ProductContext } from '../model/context'
+import {
+  isDemoNoticeDismissed,
+  navItems,
+  rememberDemoNoticeDismissal,
+} from '../../../../public/navigation-items.js'
 
-const navItems = [
-  { to: '/app', icon: HomeIcon, text: 'Моя копилка', short: 'Копилка', end: true },
-  { to: '/app/goals', icon: Target, text: 'Моя цель', short: 'Цель' },
-  { to: '/app/activities', icon: Sparkles, text: 'Задания', short: 'Задания' },
-  { to: '/game/index.html', icon: Gamepad2, text: 'Игра', short: 'Игра', external: true },
-]
 function ProductNav({ pathname, mobile = false }: { pathname: string; mobile?: boolean }) {
   return (
     <motion.nav
@@ -38,7 +28,7 @@ function ProductNav({ pathname, mobile = false }: { pathname: string; mobile?: b
       aria-label={mobile ? 'Навигация на телефоне' : 'Основная навигация'}
       layoutRoot={mobile}
     >
-      {navItems.map(({ to, icon: Icon, text, short, end, external }) => {
+      {navItems.map(({ to, icon, text, short, end, external }) => {
         const NavLink = external ? 'a' : Link
         const active = end ? pathname === to : pathname.startsWith(to)
         return (
@@ -56,7 +46,21 @@ function ProductNav({ pathname, mobile = false }: { pathname: string; mobile?: b
                 aria-hidden="true"
               />
             )}
-            {mobile && <Icon size={23} strokeWidth={1.8} aria-hidden="true" />}
+            {mobile && (
+              <svg
+                width="23"
+                height="23"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <use href={`/brand/navigation.svg#${icon}`} />
+              </svg>
+            )}
             <span>{mobile ? short : text}</span>
           </NavLink>
         )
@@ -111,20 +115,12 @@ function ProductShell({
   const [activityFocus, setActivityFocus] = useState<HTMLElement | null>(null)
   const [demoNoticeHidden, setDemoNoticeHidden] = useState(false)
   useEffect(() => {
-    try {
-      setDemoNoticeHidden(localStorage.getItem('kopilka:demo-notice-dismissed') === '1')
-    } catch {
-      // Keep the notice visible when browser storage is unavailable.
-    }
+    setDemoNoticeHidden(isDemoNoticeDismissed())
   }, [])
   const dismissDemoNotice = () => {
     setDemoNoticeHidden(true)
     document.getElementById('main')?.focus({ preventScroll: true })
-    try {
-      localStorage.setItem('kopilka:demo-notice-dismissed', '1')
-    } catch {
-      // The notice still closes when browser storage is unavailable.
-    }
+    rememberDemoNoticeDismissal()
   }
   useEffect(() => {
     if (!window.location.hash) window.scrollTo(0, 0)
@@ -179,7 +175,7 @@ function ProductShell({
                 >
                   <Settings size={21} />
                 </Link>
-                <span className="avatar" aria-label={`Демо-профиль ${state.nickname}`}>
+                <span className="avatar" role="img" aria-label={`Демо-профиль ${state.nickname}`}>
                   {state.nickname.slice(0, 1).toLocaleUpperCase('ru-RU')}
                 </span>
               </div>
