@@ -58,6 +58,35 @@ test('Next navigation preserves the document, updates titles and restores URL fi
   expect(errors).toEqual([])
 })
 
+test('old journal links keep both filters through rapid changes, pagination and Back', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Я ребёнок' }).click()
+  await expect(page.getByRole('heading', { name: 'Мои три отсека' })).toBeVisible()
+  await page.goto('/app/transactions?category=spend&kind=withdraw')
+  await expect(page).toHaveURL(/\/app\?category=spend&kind=withdraw#recent$/)
+  const recent = page.getByRole('region', { name: 'Последние шаги' })
+  const kind = recent.getByLabel('Тип операции')
+  const items = recent.locator('.transaction-item')
+  await expect(items).toHaveCount(1)
+  await expect(items.first()).toContainText('Набор цветных карандашей')
+  await recent.getByRole('button', { name: 'Все отсеки' }).click()
+  await kind.selectOption('')
+  await expect(page).toHaveURL(/\/app#recent$/)
+  await expect(items).toHaveCount(5)
+  await recent.getByRole('button', { name: 'Показать ещё' }).click()
+  await expect(items).toHaveCount(6)
+  await page.goBack()
+  await expect(kind).toHaveValue('withdraw')
+  await expect(items).toHaveCount(1)
+  await page.goBack()
+  await expect(recent.getByRole('button', { name: 'Трачу' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
 test('dismissed demo notice survives hydration and reload without React errors', async ({
   page,
 }) => {

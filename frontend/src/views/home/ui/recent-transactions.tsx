@@ -8,13 +8,12 @@ import { Button, Card, EmptyState, ErrorState, Loading, SegmentedControl } from 
 import { useProduct } from '@/widgets/product-shell'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { ChevronDown, Plus } from 'lucide-react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
 export function RecentTransactions() {
   const { add } = useProduct()
   const params = useSearchParams()
-  const router = useRouter()
   const section = useRef<HTMLElement>(null)
   useEffect(() => {
     if (window.location.hash === '#recent') {
@@ -41,11 +40,11 @@ export function RecentTransactions() {
       lastPage.has_more ? pages.length * pageSize : undefined,
   })
   const changeFilter = (key: string, value: string) => {
-    const next = new URLSearchParams(params.toString())
+    const next = new URLSearchParams(window.location.search)
     if (value) next.set(key, value)
     else next.delete(key)
     const search = next.toString()
-    router.push(`/app${search ? `?${search}` : ''}#recent`, { scroll: false })
+    window.history.pushState(null, '', `/app${search ? `?${search}` : ''}#recent`)
   }
   const items = query.data?.pages.flatMap((p) => p.items) ?? []
   return (
@@ -130,7 +129,10 @@ export function RecentTransactions() {
               Добавить действие
             </Button>
             {(category || kind) && (
-              <Button variant="ghost" onClick={() => router.push('/app#recent', { scroll: false })}>
+              <Button
+                variant="ghost"
+                onClick={() => window.history.pushState(null, '', '/app#recent')}
+              >
                 Сбросить фильтры
               </Button>
             )}

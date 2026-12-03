@@ -1,5 +1,33 @@
 import { expect, test } from '@playwright/test'
 
+test('all three balances and the add button fit above mobile navigation on entry', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Я ребёнок' }).click()
+  await expect(page.getByTestId('balance-help')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const add = page.getByRole('button', { name: 'Добавить действие', exact: true })
+  const nav = page.getByRole('navigation', { name: 'Навигация на телефоне' })
+  for (const [width, height] of [
+    [320, 640],
+    [360, 740],
+    [375, 667],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.getByRole('link', { name: 'Родителям', exact: true })).toBeVisible()
+    const navTop = (await nav.boundingBox())!.y
+    for (const element of [add, ...(await page.getByTestId(/^balance-/).all())]) {
+      const bounds = (await element.boundingBox())!
+      expect(bounds.y).toBeGreaterThanOrEqual(0)
+      expect(bounds.y + bounds.height, `${width}×${height}`).toBeLessThanOrEqual(navTop)
+    }
+  }
+  await add.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
+
 test('game is a separate navigation item on the home and tasks screens', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Я ребёнок' }).click()

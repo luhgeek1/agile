@@ -168,12 +168,8 @@ function ProductShell({
             <>
               <ProductNav pathname={pathname} />
               <div className="header-actions">
-                <Link
-                  href="/app/parent"
-                  className={`parent-link${pathname.startsWith('/app/parent') ? ' active' : ''}`}
-                  aria-current={pathname === '/app/parent' ? 'page' : undefined}
-                >
-                  <Users size={20} />
+                <Link href="/app/parent" className="parent-link" aria-label="Родителям">
+                  <Users size={20} aria-hidden="true" />
                   <span>Родителям</span>
                 </Link>
                 <Link

@@ -458,3 +458,48 @@
     font-size: 18px;
   }
 }
+
+@media (max-width: 767px) and (max-height: 800px) {
+  .app-main:has(.home-hero) {
+    padding-top: 12px;
+  }
+  .home-hero {
+    margin-bottom: 12px;
+  }
+  .home-hero-side .button {
+    margin-top: 8px;
+  }
+  .home-piggy-area .section-heading {
+    margin-bottom: 8px;
+  }
+  .sections-grid {
+    gap: 8px;
+  }
+  .section-card.pocket-card {
+    grid-template-columns: 48px minmax(0, 1fr) 54px 44px;
+    column-gap: 6px;
+    padding: 7px 8px;
+  }
+  .pocket-card .jar {
+    grid-row: 1 / 4;
+    width: 48px;
+    height: 48px;
+  }
+  .pocket-card .section-description {
+    margin: 0;
+  }
+  .pocket-card .section-bottom strong {
+    grid-column: 2 / -1;
+    padding-top: 2px;
+  }
+  .pocket-card .section-add,
+  .pocket-card .category-history {
+    grid-row: 1 / 3;
+  }
+  .pocket-card .category-history {
+    grid-column: 3;
+  }
+  .pocket-card .section-add {
+    grid-column: 4;
+  }
+}
