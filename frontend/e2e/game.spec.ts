@@ -70,14 +70,11 @@ test('a ready plan leads into play, and bottom navigation saves the current turn
   await expect(page.locator('.plan-pockets strong')).toHaveText(['60', '40', '0'])
   await page.getByRole('button', { name: 'Играть с этим планом' }).click()
   await page.getByRole('button', { name: /Наклейки/ }).click()
-  const nav = page.getByRole('navigation', { name: 'Основная навигация' })
+  const nav = page.getByRole('navigation', { name: 'Навигация на телефоне' })
   await expect(nav).toHaveCSS('position', 'fixed')
   await nav.getByRole('link', { name: 'Копилка' }).click()
   await expect(page.getByRole('heading', { name: 'Мои три отсека' })).toBeVisible()
-  await page
-    .getByRole('navigation', { name: 'Навигация на телефоне' })
-    .getByRole('link', { name: 'Игра' })
-    .click()
+  await nav.getByRole('link', { name: 'Игра' }).click()
   await page.getByRole('button', { name: 'Продолжить' }).click()
   await expect(page.getByRole('button', { name: /Наклейки/ })).toHaveAttribute(
     'aria-pressed',

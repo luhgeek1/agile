@@ -24,6 +24,67 @@ test('game is a separate navigation item on the home and tasks screens', async (
   }
 })
 
+for (const width of [390, 1440]) {
+  test(`the game keeps the piggy-bank header and navigation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Я ребёнок' }).click()
+    await expect(page.getByRole('heading', { name: 'Мои три отсека' })).toBeVisible()
+
+    const header = page.getByRole('banner')
+    const mobile = width === 390
+    const nav = page.getByRole('navigation', {
+      name: mobile ? 'Навигация на телефоне' : 'Основная навигация',
+    })
+    const labels = [
+      mobile ? 'Копилка' : 'Моя копилка',
+      mobile ? 'Цель' : 'Моя цель',
+      'Задания',
+      'Игра',
+    ]
+    const settings = header.getByRole('link', { name: 'Настройки и справка' })
+    const geometry = async () => {
+      await expect(nav.getByRole('link')).toHaveText(labels)
+      await page.evaluate(() => document.fonts.ready)
+      const controls = [
+        header,
+        header.getByRole('link', { name: 'Коплю — Трачу — Помогаю, главная' }),
+        header.getByRole('link', { name: 'Родителям' }),
+        settings,
+        nav,
+        ...labels.map((name) => nav.getByRole('link', { name, exact: true })),
+      ]
+      return Promise.all(
+        controls.map(async (control) => {
+          await expect(control).toBeVisible()
+          const { x, y, width, height } = (await control.boundingBox())!
+          return [x, y, width, height].map(Math.round)
+        }),
+      )
+    }
+
+    const before = await geometry()
+    const profile = header.getByLabel(/^Демо-профиль /)
+    const initial = mobile ? null : await profile.textContent()
+    await page.getByRole('button', { name: 'Закрыть сообщение о демо-пространстве' }).click()
+    await nav.getByRole('link', { name: 'Игра' }).click()
+    await expect(page.getByRole('heading', { name: 'Парк маленьких открытий' })).toBeVisible()
+    await expect(nav.locator('a[aria-current="page"]')).toHaveText('Игра')
+    expect(await geometry()).toEqual(before)
+    if (initial) await expect(profile).toHaveText(initial)
+    await expect(
+      page.getByRole('button', { name: 'Закрыть сообщение о демо-пространстве' }),
+    ).toBeHidden()
+    await page.getByRole('button', { name: 'Как играть' }).click()
+    const help = page.getByRole('dialog', { name: 'Как играть?' })
+    await expect(help).toBeVisible()
+    await help.getByRole('button', { name: 'Понятно' }).click()
+    await settings.click()
+    await expect(page.getByRole('heading', { name: 'Справка и настройки' })).toBeVisible()
+  })
+}
+
 test('tasks and recent records fit at narrow widths and align on desktop', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

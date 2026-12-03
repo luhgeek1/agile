@@ -124,7 +124,7 @@ const storageNotice = document.createElement('p');
 storageNotice.className = 'storage-note';
 storageNotice.textContent = 'После закрытия страницы игра может начаться заново.';
 let sceneElement = document.createElement('div');
-main.append(storageNotice, sceneElement);
+main.prepend(storageNotice, sceneElement);
 let modalTrigger = null;
 let renderedScene;
 modal.addEventListener('close', () => {
@@ -398,8 +398,8 @@ function showHelp() {
     <button class="primary full" data-action="close">Понятно</button>`);
 }
 document.addEventListener('click',async e=>{
- const link = e.target.closest('.game-global-nav a, .header .brand');
- if (link && page === 'parents' && parentAccess) {
+ const link = e.target.closest('.app-header a, .mobile-nav a, .demo-strip a');
+ if (link && link.pathname !== '/app/parent' && page === 'parents' && parentAccess) {
   e.preventDefault();
   modalTrigger = link;
    if (await closeParentSession()) {
