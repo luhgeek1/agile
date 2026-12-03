@@ -9,8 +9,7 @@ export function routePanel(route, count, total, icon, park) {
   const placements = route.stories.length === 2 ? ['one', 'three'] : ['one', 'two', 'three'];
   return `<section id="route-map" class="map-panel" aria-label="Карта: ${route.title}">
     ${park()}
-    <div class="map-topline">${icon('leaf')} Твой маршрут</div>
-    <div class="map-chip">${count} из ${total} открытий</div>
+    <div class="map-chip">Пройдено историй: ${count} из ${total}</div>
     <div class="map-stops">
       ${route.stories.map((story, index) => {
         const done = story.id < count;
@@ -24,8 +23,6 @@ export function routePanel(route, count, total, icon, park) {
         </button>`;
       }).join('')}
     </div>
-    <div class="map-bottom"><span>${icon('leaf')} Иди в своём темпе</span>
-      <span>Истории открываются по очереди</span></div>
   </section>`;
 }
 
@@ -41,7 +38,6 @@ export function mapView({ missions, routes, state, selectedRoute, icon, park, ma
   return `<section class="play-intro" aria-labelledby="park-title">
     <div class="play-intro-copy">
       <h1 id="park-title">Парк маленьких открытий</h1>
-      <p class="play-progress">${count} из ${total} историй пройдено</p>
       ${complete && !active
         ? '<button class="primary" data-nav="collection">Мои значки</button>'
         : `<p class="play-story">${story.title}</p>
@@ -50,16 +46,11 @@ export function mapView({ missions, routes, state, selectedRoute, icon, park, ma
           </button>`}
     </div>
     <div class="play-intro-art" aria-hidden="true">
-      ${park()}
       ${mascot('save')}
     </div>
   </section>
-  <div class="play-extra">
-    <button class="secondary" data-nav="practice">Тренировка</button>
-    ${complete && !active ? '' : '<button class="secondary" data-nav="collection">Мои значки</button>'}
-  </div>
-  <details class="play-disclosure" ${selectedRoute !== null ? 'open' : ''}>
-    <summary>Все истории</summary>
+  <details class="play-disclosure park-map" open>
+    <summary>Карта парка</summary>
     <div class="route-picker">
       <label for="route-select">Участок парка</label>
       <select id="route-select" aria-controls="route-map">
@@ -71,5 +62,9 @@ export function mapView({ missions, routes, state, selectedRoute, icon, park, ma
       </select>
     </div>
     ${routePanel(routes[routeIndex], count, total, icon, park)}
-  </details>`;
+  </details>
+  <div class="play-extra">
+    <button class="secondary" data-nav="practice">Тренировка</button>
+    ${complete && !active ? '' : '<button class="secondary" data-nav="collection">Мои значки</button>'}
+  </div>`;
 }

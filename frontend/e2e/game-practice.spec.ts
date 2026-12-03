@@ -11,7 +11,7 @@ test('practice persists, awards one badge, preserves money and resets only game 
   await page.getByRole('link', { name: 'Игра', exact: true }).click()
   await page.locator('[data-nav="practice"]').first().click()
   await page.locator('[data-practice-answer="2"]').click()
-  await expect(page.locator('#practice-feedback')).toContainText('Давай разберёмся')
+  await expect(page.locator('#practice-feedback')).toContainText('Попробуй ещё раз')
   await expect(page.locator('[data-practice="next"]')).toBeDisabled()
   for (const [index, answer] of [0, 1, 2, 1, 2, 0].entries()) {
     await page.locator(`[data-practice-answer="${answer}"]`).click()
@@ -75,7 +75,7 @@ test('malformed storage and unavailable storage keep the game playable', async (
     )
   })
   await page.goto('/game/index.html')
-  await expect(page.locator('.play-progress')).toHaveText('0 из 20 историй пройдено')
+  await expect(page.locator('.map-chip')).toHaveText('Пройдено историй: 0 из 20')
   await page.locator('[data-nav="practice"]').first().click()
   await expect(page.locator('.practice-position')).toContainText('Ситуация 1 из 6')
   await page.locator('[data-practice-answer="0"]').click()

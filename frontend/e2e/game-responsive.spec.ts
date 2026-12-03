@@ -73,8 +73,13 @@ for (const [width, height] of viewports) {
       }
     }
     await inspect('map')
-    await page.getByText('Все истории', { exact: true }).click()
     const route = page.getByLabel('Участок парка')
+    await expect(route).toBeVisible()
+    const mapToggle = page.getByText('Карта парка', { exact: true })
+    await mapToggle.click()
+    await expect(page.locator('#route-map')).toBeHidden()
+    await mapToggle.click()
+    await expect(page.locator('[data-mission="0"]')).toBeVisible()
     for (const index of ['1', '2', '3', '4', '5', '6']) {
       await route.selectOption(index)
       await fits(page)

@@ -10,7 +10,7 @@ export function practiceView(icon) {
     <h1>Знаток трёх отсеков</h1>
     <p>Ты решил все шесть задач.</p>
     <div class="action-row"><button class="secondary" data-practice="restart">Потренироваться ещё</button>
-      <a class="primary" href="/app/activities">Выбрать настоящее дело ${icon('arrow')}</a></div>
+      <a class="primary" href="/app/activities">К заданиям ${icon('arrow')}</a></div>
   </section>`;
   const answered = round.includes(cursor);
   return `<div class="story-screen">${back}${notice}<div class="game-title"><h1>Мастерская решений</h1></div>
@@ -26,7 +26,7 @@ export function practiceView(icon) {
           data-practice-answer="${index}" ${answered ? 'disabled' : ''}>
           <span>${answered && index === situation.correct ? '✓' : index + 1}</span>${option}</button>`).join('')}</div>
       <div class="feedback" id="practice-feedback" role="status" tabindex="-1">${answered ?
-        `<strong>Открытие с тобой!</strong>${situation.explanation}` : ''}</div>
+        `<strong>Верно!</strong>${situation.explanation}` : ''}</div>
       <div class="action-row">
         <button class="primary" data-practice="next" ${answered ? '' : 'disabled'}>
           ${cursor === situations.length - 1 ? 'Получить значок' : 'Следующая ситуация'} ${icon('arrow')}</button></div>
@@ -41,10 +41,10 @@ export function handlePractice(button, render, announce) {
     if (result) {
       render(false);
       document.querySelector('[data-practice="next"]').focus();
-      announce('Открытие с тобой! ' + situations[practiceProgress().cursor].explanation);
+      announce('Верно! ' + situations[practiceProgress().cursor].explanation);
     } else {
       const feedback = document.querySelector('#practice-feedback');
-      feedback.innerHTML = '<strong>Давай разберёмся вместе</strong>' + situations[practiceProgress().cursor].explanation;
+      feedback.innerHTML = '<strong>Попробуй ещё раз</strong>' + situations[practiceProgress().cursor].explanation;
       document.querySelectorAll('[data-practice-answer]').forEach(option => option.classList.remove('incorrect'));
       button.classList.add('incorrect');
     }

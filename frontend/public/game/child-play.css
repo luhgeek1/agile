@@ -23,8 +23,8 @@
 }
 .play-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr);
-  min-height: 340px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 28px;
@@ -32,21 +32,18 @@
 }
 .play-intro-copy {
   align-self: center;
-  padding: clamp(24px, 5vw, 60px);
+  padding: clamp(20px, 3vw, 36px);
 }
-.play-intro h1 { max-width: 22ch; text-wrap: balance; }
-.play-progress { margin-top: 10px; color: var(--muted); font-size: 15px; }
-.play-story { margin: 24px 0 8px; font-size: 18px; font-weight: 800; }
+.play-intro h1 { text-wrap: balance; }
+.play-story { margin: 12px 0 6px; font-size: 18px; font-weight: 800; }
 .play-intro .primary { margin-top: 6px; }
-.play-intro-art { position: relative; overflow: hidden; min-height: 160px; background: #edf2e4; }
-.play-intro-art .park { position: absolute; inset: 0; margin: 0; min-width: 0; height: 100%; }
+.play-intro-art { margin-right: clamp(12px, 5vw, 70px); }
 .play-intro-art .mascot {
-  position: absolute;
-  width: min(54%, 245px);
+  display: block;
+  width: clamp(120px, 17vw, 200px);
   height: auto;
-  left: 27%;
-  bottom: 5%;
 }
+.park-map { margin-top: 18px; }
 .play-extra { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 16px; }
 .play-extra .secondary { min-height: 44px; }
 .play-disclosure {
@@ -136,10 +133,9 @@
   main { min-height: 0; }
 }
 @media (max-width: 600px) {
-  .play-intro { display: flex; flex-direction: column-reverse; }
-  .play-intro-copy { width: 100%; }
-  .play-intro-art .mascot { width: 137px; left: calc(50% - 69px); bottom: 0; }
-  .play-intro .primary { width: 100%; }
+  .play-intro-copy { padding-right: 0; }
+  .play-intro h1 { font-size: clamp(26px, 7vw, 32px); }
+  .play-intro-art .mascot { width: clamp(58px, 18vw, 100px); }
   .story-screen .game-board { padding: 16px; }
   .story-screen .choice { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; }
   .story-screen .choice .choice-art { width: 36px; }

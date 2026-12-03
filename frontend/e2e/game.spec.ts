@@ -44,9 +44,8 @@ test('three stories: choices, insufficient funds, reload, rewards and replay', a
   }
   await page.reload()
   await page.locator('[data-nav="map"]').first().click()
-  await expect(page.locator('.play-progress')).toHaveText('3 из 20 историй пройдено')
+  await expect(page.locator('.map-chip')).toHaveText('Пройдено историй: 3 из 20')
   await expect(page.locator('#route-select')).toHaveValue('1')
-  await page.getByText('Все истории', { exact: true }).click()
   await page.getByLabel('Участок парка').selectOption('0')
   await page.locator('[data-mission="0"]').click()
   await allocate(page, [100, 0, 0])
@@ -56,7 +55,7 @@ test('three stories: choices, insufficient funds, reload, rewards and replay', a
   await page.locator('[data-answer="0"]').click()
   await page.locator('[data-action="finish"]').click()
   await page.locator('[data-nav="map"]').last().click()
-  await expect(page.locator('.play-progress')).toHaveText('3 из 20 историй пройдено')
+  await expect(page.locator('.map-chip')).toHaveText('Пройдено историй: 3 из 20')
   expect(errors).toEqual([])
 })
 
