@@ -10,7 +10,7 @@ import { z } from 'zod'
 
 const schema = z.object({
   title: z.string().trim().min(2, 'Напиши хотя бы 2 символа').max(60, 'До 60 символов'),
-  amount: z.string().refine((v) => parseMoney(v) !== null, 'Введите сумму от 0,01 до 1 000 000 ₽'),
+  amount: z.string().refine((v) => parseMoney(v) !== null, 'Введи сумму от 0,01 до 1 000 000 ₽'),
   illustration: z.enum(['bike', 'book', 'skates', 'star']),
 })
 export function GoalDialog({
@@ -28,8 +28,8 @@ export function GoalDialog({
       onOpenChange={(v) => {
         if (!v) onClose()
       }}
-      title={goal ? 'Настроим твою мечту' : 'О чём ты мечтаешь?'}
-      description="Большая мечта начинается с маленького шага."
+      title={goal ? 'Изменить цель' : 'О чём ты мечтаешь?'}
+      description="На цель идут деньги из отсека «Коплю»."
     >
       <GoalForm key={String(open)} onClose={onClose} goal={goal} />
     </Modal>
@@ -48,7 +48,7 @@ function GoalForm({ goal, onClose }: { goal: Goal | null; onClose: () => void })
     defaultValues: {
       title: goal?.title ?? '',
       amount: goal ? moneyInput(goal.target) : '',
-      illustration: goal?.illustration ?? 'bike',
+      illustration: goal?.illustration ?? 'star',
     },
   })
   return (
@@ -62,7 +62,7 @@ function GoalForm({ goal, onClose }: { goal: Goal | null; onClose: () => void })
             target: parseMoney(values.amount),
             illustration: values.illustration,
           })
-          toast.success('Мечта записана. Идём к ней в своём темпе!')
+          toast.success('Цель сохранена')
           onClose()
         } catch {
           /* shown inline */
@@ -116,10 +116,6 @@ function GoalForm({ goal, onClose }: { goal: Goal | null; onClose: () => void })
           ))}
         </div>
       </fieldset>
-      <p className="small-note">
-        Прогресс — это сумма в отсеке «Коплю». Если поменяешь цель, записанные деньги останутся на
-        месте.
-      </p>
       <FieldError message={save.error?.message} />
       <Button type="submit" busy={save.isPending}>
         <Check size={19} />

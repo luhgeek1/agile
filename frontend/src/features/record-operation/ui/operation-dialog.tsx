@@ -6,7 +6,7 @@ import { money, parseMoney, today } from '@/shared/lib/money'
 import { Button, FieldError, Modal } from '@/shared/ui'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as Tabs from '@radix-ui/react-tabs'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, Info } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -47,7 +47,7 @@ export function OperationDialog({
         if (!v) onClose()
       }}
       title="Добавить действие"
-      description="Сначала действие с настоящей копилкой, потом — запись здесь."
+      description="Что ты сделал с деньгами в своей копилке?"
     >
       <OperationForm
         key={`${open}-${initial.category}-${initial.kind}`}
@@ -91,13 +91,7 @@ function OperationForm({
         destination: kind === 'transfer' ? destination : null,
         request_id: requestId,
       })
-      toast.success(
-        kind === 'deposit'
-          ? 'Монетки на месте! Запись сохранена.'
-          : kind === 'transfer'
-            ? 'Перенос записан. Проверь настоящую копилку.'
-            : 'Всё записано. Теперь в копилке порядок!',
-      )
+      toast.success('Запись сохранена')
       onClose()
     } catch {
       /* error rendered below; keep the idempotency key for safe retries */
@@ -228,12 +222,6 @@ function OperationForm({
               <FieldError message={errors.note?.message} />
             </label>
           </div>
-          <p className="small-note">
-            <Info size={16} />
-            {kind === 'deposit'
-              ? 'Приложение только записывает деньги. Оно не пополняет копилку за тебя.'
-              : 'Запиши, что уже произошло с деньгами в настоящей копилке.'}
-          </p>
           <FieldError message={save.error?.message} />
           <Button type="submit" busy={save.isPending} className="w-full">
             <Check size={19} />

@@ -26,7 +26,6 @@ export function ActivityCard({
         {activity.completed_at && <span className="pill">Выполнено</span>}
       </div>
       <h2>{activity.title}</h2>
-      <p>{activity.description}</p>
       <div className="activity-bottom">
         <span>
           <Clock3 size={16} />

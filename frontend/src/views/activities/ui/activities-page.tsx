@@ -56,7 +56,7 @@ export function ActivitiesPage() {
         </EmptyState>
       )}
       {filter === 'new' && completed === state.activities.length && (
-        <EmptyState title="Все задания с тобой!" description="Можно повторить любимое.">
+        <EmptyState title="Все задания выполнены" description="Можно повторить любимое.">
           <Button onClick={() => setFilter('all')}>Все задания</Button>
         </EmptyState>
       )}

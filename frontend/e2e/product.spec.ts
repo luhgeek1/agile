@@ -31,6 +31,12 @@ test('whole journey: deposit, reload, edit goal, and history filters', async ({ 
   await page.waitForLoadState('networkidle')
   await page.goto('/app/goals')
   await page.getByRole('button', { name: 'Редактировать цель' }).click()
+  const pictures = page.getByRole('group', { name: 'Выбери картинку' }).getByRole('button')
+  await expect(pictures.first()).toHaveAccessibleName('Моя мечта')
+  await expect(page.getByRole('button', { name: 'Велосипед' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await page
     .getByRole('dialog')
     .getByRole('textbox', { name: 'Моя мечта', exact: true })
@@ -128,17 +134,23 @@ test('safe reset, empty states, goal creation and achieved state', async ({ page
   expect((await (await page.request.get('/api/state')).json()).transaction_count).toBe(6)
   await page.getByRole('button', { name: 'Начать с пустой копилкой' }).click()
   await page.getByRole('button', { name: 'Да, сбросить' }).click()
-  await expect(page.getByText('Профиль «Саша» · 0 записей.', { exact: false })).toBeVisible()
+  await expect(page.getByText('Профиль «Саша» · Записей в копилке: 0')).toBeVisible()
   await page.goto('/app/transactions')
   await expect(page.getByRole('heading', { name: 'Записей пока нет' })).toBeVisible()
   await page.goto('/app/goals')
   await page.getByRole('button', { name: 'Создать цель' }).click()
+  await expect(page.getByRole('button', { name: 'Моя мечта', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await page.getByRole('button', { name: 'Сохранить цель', exact: true }).click()
   await expect(page.getByText('Напиши хотя бы 2 символа')).toBeVisible()
   await page.getByRole('textbox', { name: /^Моя мечта/ }).fill('Моя книга')
   await page.getByLabel('Сколько нужно рублей?', { exact: false }).fill('1000')
   await page.getByRole('button', { name: 'Сохранить цель', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Моя книга', exact: true })).toBeVisible()
+  const state = await (await page.request.get('/api/state')).json()
+  expect(state.goal.illustration).toBe('star')
   await page.getByRole('button', { name: 'Добавить в «Коплю»' }).click()
   await page.getByLabel('Сколько рублей?', { exact: false }).fill('1000')
   await page.getByRole('button', { name: 'Сохранить действие' }).click()
@@ -147,7 +159,7 @@ test('safe reset, empty states, goal creation and achieved state', async ({ page
   await page.goto('/app/settings')
   await page.getByRole('button', { name: 'Сбросить демо', exact: true }).click()
   await page.getByRole('button', { name: 'Да, сбросить' }).click()
-  await expect(page.getByText('Профиль «Саша» · 6 записей.', { exact: false })).toBeVisible()
+  await expect(page.getByText('Профиль «Саша» · Записей в копилке: 6')).toBeVisible()
 })
 
 test('API outage, error retry, expired session, unknown route', async ({ page }) => {
