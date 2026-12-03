@@ -154,6 +154,7 @@ def test_activities_are_persistent_idempotent_and_not_money(demo):
 def test_feedback_validation_persistence_and_safe_export(demo):
     data = {"usefulness": 5, "difficulty": "easy", "comment": "Удобно", "adult_confirmed": True}
     assert demo.post("/api/feedback", json=data).status_code == 403
+    demo.post("/api/demo?role=parent")
     assert demo.post("/api/demo/parent", json={"pin": "4927", "setup": True}).status_code == 200
     assert demo.post("/api/feedback", json={**data, "adult_confirmed": False}).status_code == 422
     assert demo.post("/api/feedback", json={**data, "usefulness": 6}).status_code == 422
@@ -165,9 +166,10 @@ def test_feedback_validation_persistence_and_safe_export(demo):
 
 def test_family_isolation_and_reset_scope(demo, app):
     first_state = state(demo)
+    demo.post("/api/demo?role=parent")
     assert demo.post("/api/demo/parent", json={"pin": "4927", "setup": True}).status_code == 200
     with TestClient(app) as other:
-        other.post("/api/demo")
+        other.post("/api/demo?role=parent")
         assert other.post("/api/demo/parent", json={"pin": "4927", "setup": True}).status_code == 200
         other.post("/api/transactions", json=payload(amount=1))
         other.post("/api/feedback", json={"usefulness": 3, "difficulty": "okay", "adult_confirmed": True})
@@ -186,11 +188,14 @@ def test_family_isolation_and_reset_scope(demo, app):
 
 def test_parent_pin_is_family_bound_and_logout_revokes_access(demo, app):
     url = "/api/demo/parent"
-    assert demo.get(url).json() == {"configured": False, "unlocked": False}
+    assert demo.get(url).json() == {"configured": False, "unlocked": False, "can_setup": False}
+    assert demo.post(url, json={"pin": "0639", "setup": True}).status_code == 409
+    demo.post("/api/demo?role=parent")
+    assert demo.get(url).json() == {"configured": False, "unlocked": False, "can_setup": True}
     assert demo.post(url, json={"pin": "123", "setup": True}).status_code == 422
     assert demo.get("/api/feedback/export").status_code == 403
     response = demo.post(url, json={"pin": "0639", "setup": True})
-    assert response.json() == {"configured": True, "unlocked": True}
+    assert response.json() == {"configured": True, "unlocked": True, "can_setup": False}
     assert "HttpOnly" in response.headers["set-cookie"]
     token = demo.cookies.get(PARENT_COOKIE)
     with TestClient(app) as other:
@@ -208,6 +213,7 @@ def test_parent_pin_is_family_bound_and_logout_revokes_access(demo, app):
 
 def test_parent_pin_rate_limit_survives_requests(demo):
     url = "/api/demo/parent"
+    demo.post("/api/demo?role=parent")
     assert demo.post(url, json={"pin": "4927", "setup": True}).status_code == 200
     demo.delete(url)
     for _ in range(4):

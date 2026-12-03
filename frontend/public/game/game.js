@@ -116,6 +116,7 @@ try{const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(raw&&raw.
 const screens = ['practice', 'collection', 'parents', 'game'];
 let page = screens.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'map';
 let parentAccess;
+let pendingChildEntry;
 if (page === 'game' && !state.active) page = 'map';
 const main=document.querySelector('main');
 const modal=document.querySelector('#modal');
@@ -159,8 +160,17 @@ function render(focus=true){
 }
 async function hasParentAccess() {
   try {
+    if (pendingChildEntry && !(await pendingChildEntry)) return false;
     const response = await fetch('/api/demo/parent', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     return response.ok && (await response.json()).unlocked === true;
+  } catch {
+    return false;
+  }
+}
+async function closeParentSession() {
+  try {
+    const response = await fetch('/api/demo/parent', { method: 'DELETE', signal: AbortSignal.timeout(8000) });
+    return response.ok;
   } catch {
     return false;
   }
@@ -392,15 +402,10 @@ document.addEventListener('click',async e=>{
  if (link && page === 'parents' && parentAccess) {
   e.preventDefault();
   modalTrigger = link;
-  try {
-   const response = await fetch('/api/demo/parent', { method: 'DELETE', signal: AbortSignal.timeout(8000) });
-   if (response.ok || response.status === 401) {
+   if (await closeParentSession()) {
     location.assign(link.href);
     return;
    }
-  } catch {
-   // Display a retryable message in the open report.
-  }
   openModal('Кабинет пока открыт', '<p>Не удалось закрыть сессию. Попробуйте ещё раз.</p><button class="primary" data-action="close">Понятно</button>');
   return;
  }
@@ -452,17 +457,26 @@ document.addEventListener('click',async e=>{
 });
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();}});
 window.addEventListener('popstate', () => {
+ const leavingParent = page === 'parents';
  page = screens.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'map';
  if (page === 'game' && !state.active) page = 'map';
  if (modal.open) modal.close();
  if (page === 'parents') void checkParentAccess();
- else render(false);
+ else {
+   if (leavingParent) pendingChildEntry = closeParentSession();
+   render(false);
+ }
  focusMain();
 });
 if (page === 'parents') void checkParentAccess();
-else render(false);
+else {
+  pendingChildEntry = closeParentSession();
+  render(false);
+}
 window.addEventListener('pageshow', event => {
-  if (event.persisted && page === 'parents') void checkParentAccess();
+  if (!event.persisted) return;
+  if (page === 'parents') void checkParentAccess();
+  else pendingChildEntry = closeParentSession();
 });
 window.render_game_to_text = () => JSON.stringify({
  page, totalStories: missions.length, selectedRoute: page === 'map' ? main.querySelector('#route-select').value : null,

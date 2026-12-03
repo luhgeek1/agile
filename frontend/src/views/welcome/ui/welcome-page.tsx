@@ -12,7 +12,7 @@ export function WelcomePage() {
   const router = useRouter()
   const queryClient = useQueryClient()
   const start = useMutation<unknown, Error, 'child' | 'parent'>({
-    mutationFn: () => api('/demo', { method: 'POST' }),
+    mutationFn: (role) => api(`/demo?role=${role}`, { method: 'POST' }),
     onSuccess: (_, role) => {
       queryClient.removeQueries()
       router.push(role === 'parent' ? '/app/parent' : '/app')
@@ -50,6 +50,7 @@ export function WelcomePage() {
                     Я родитель <Users size={20} aria-hidden="true" />
                   </Button>
                 </div>
+                <p>Перед первым входом ребёнка задайте PIN в режиме родителя.</p>
                 {start.error && (
                   <p role="alert" className="field-error">
                     {start.error.message}

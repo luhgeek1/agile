@@ -9,6 +9,11 @@ async function enter(page: Page) {
   await expect(page.getByRole('heading', { name: 'Мои три отсека' })).toBeVisible()
   await page.waitForLoadState('networkidle')
 }
+async function prepareParent(page: Page) {
+  await page.request.post('/api/demo?role=parent')
+  const access = await page.request.post('/api/demo/parent', { data: { pin: '0639', setup: true } })
+  expect(access.ok()).toBe(true)
+}
 async function finishAnimation(page: Page) {
   await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('.page')).toHaveCSS('opacity', '1')
@@ -100,7 +105,8 @@ test('activities, parent progress, feedback validation, persistence, export', as
   await page.reload()
   await expect(task.getByText('Выполнено', { exact: true })).toBeVisible()
   expect((await (await page.request.get('/api/state')).json()).balances).toEqual(before.balances)
-  await page.goto('/app/parent')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Я родитель' }).click()
   await page.getByLabel('Новый PIN', { exact: true }).fill('0639')
   await page.getByLabel('Повторите PIN').fill('0639')
   await page.getByRole('button', { name: 'Создать PIN и войти' }).click()
@@ -190,9 +196,6 @@ for (const width of [320, 360, 390, 430, 768, 820, 1024, 1366, 1440, 1920]) {
       if (response.status() >= 400) networkErrors.push(`${response.status()} ${response.url()}`)
     })
     await enter(page)
-    expect(
-      (await page.request.post('/api/demo/parent', { data: { pin: '0639', setup: true } })).ok(),
-    ).toBe(true)
     for (const path of [
       '/app',
       '/app/goals',
@@ -202,6 +205,7 @@ for (const width of [320, 360, 390, 430, 768, 820, 1024, 1366, 1440, 1920]) {
       '/app/parent/feedback',
       '/app/settings',
     ]) {
+      if (path === '/app/parent') await prepareParent(page)
       await page.goto(path)
       await expect(page.locator('main h1')).toBeVisible()
       await finishAnimation(page)
@@ -282,9 +286,6 @@ for (const width of [390, 1440]) {
     expect(result.violations).toEqual([])
     await page.getByRole('button', { name: 'Я ребёнок' }).click()
     await expect(page.getByRole('heading', { name: 'Мои три отсека' })).toBeVisible()
-    expect(
-      (await page.request.post('/api/demo/parent', { data: { pin: '0639', setup: true } })).ok(),
-    ).toBe(true)
     for (const path of [
       '/app',
       '/app/goals',
@@ -294,6 +295,7 @@ for (const width of [390, 1440]) {
       '/app/parent/feedback',
       '/app/settings',
     ]) {
+      if (path === '/app/parent') await prepareParent(page)
       await page.goto(path)
       await expect(page.locator('main h1')).toBeVisible()
       await finishAnimation(page)

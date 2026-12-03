@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent, type MouseEvent, type PropsWithChildren } from 'react'
 
-type ParentStatus = { configured: boolean; unlocked: boolean }
+type ParentStatus = { configured: boolean; unlocked: boolean; can_setup: boolean }
 const queryKey = ['parent-access']
 
 export function ParentGate({ children }: PropsWithChildren) {
@@ -41,7 +41,7 @@ export function ParentGate({ children }: PropsWithChildren) {
     mutationFn: () => api('/demo/parent', { method: 'DELETE' }),
     onSuccess: async (_, destination) => {
       await queryClient.cancelQueries({ queryKey })
-      queryClient.setQueryData(queryKey, { configured: true, unlocked: false })
+      queryClient.setQueryData(queryKey, { configured: true, unlocked: false, can_setup: false })
       router.replace(destination)
     },
   })
@@ -80,6 +80,19 @@ export function ParentGate({ children }: PropsWithChildren) {
   }
 
   const setup = !status.data.configured
+  if (setup && !status.data.can_setup) {
+    return (
+      <Page className="parent-gate">
+        <Card>
+          <h1>Родительский режим</h1>
+          <p>Попроси взрослого выбрать «Я родитель» на первом экране и задать PIN.</p>
+          <Link className="text-link" href="/">
+            К выбору режима
+          </Link>
+        </Card>
+      </Page>
+    )
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!/^[0-9]{4}$/.test(pin)) {

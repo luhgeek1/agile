@@ -40,8 +40,7 @@ FamilyDep = Annotated[CurrentFamily, Depends(current_family)]
 
 
 def current_parent(request: Request, family: FamilyDep, uow: UowDep) -> CurrentFamily:
-    _, unlocked = ParentAccess(uow).status(family.id, request.cookies.get(PARENT_COOKIE))
-    if not unlocked:
+    if not ParentAccess(uow).status(family.id, request.cookies.get(PARENT_COOKIE)).unlocked:
         raise ForbiddenError("Войдите в родительский режим.")
     return family
 

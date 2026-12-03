@@ -25,3 +25,4 @@ class ParentPinIn(StrictModel):
 class ParentStatusOut(ApiModel):
     configured: bool
     unlocked: bool
+    can_setup: bool = False

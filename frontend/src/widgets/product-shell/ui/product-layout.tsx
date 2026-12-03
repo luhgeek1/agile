@@ -4,9 +4,10 @@ import { useAppState } from '@/entities/demo-session'
 import { ActivityAction } from '@/features/complete-activity'
 import { GoalDialog } from '@/features/edit-goal'
 import { OperationDialog, type OperationOptions } from '@/features/record-operation'
-import { ApiError } from '@/shared/api'
+import { api, ApiError } from '@/shared/api'
 import type { Activity } from '@/shared/api/contracts'
 import { ErrorState, Loading, Logo, Modal } from '@/shared/ui'
+import { useQuery } from '@tanstack/react-query'
 import {
   CircleHelp,
   Gamepad2,
@@ -64,10 +65,45 @@ function ProductNav({ pathname, mobile = false }: { pathname: string; mobile?: b
   )
 }
 
+function ChildEntry({ children }: PropsWithChildren) {
+  const entry = useQuery({
+    queryKey: ['enter-child'],
+    queryFn: () => api('/demo/parent', { method: 'DELETE' }),
+    staleTime: 'static',
+    gcTime: 0,
+    retry: false,
+  })
+  if (entry.isPending) return <Loading />
+  if (entry.isError) {
+    return <ErrorState message={entry.error.message} retry={() => void entry.refetch()} />
+  }
+  return children
+}
+
 export function ProductLayout({ children }: PropsWithChildren) {
-  const query = useAppState()
   const pathname = usePathname()
   const isParent = pathname === '/app/parent' || pathname.startsWith('/app/parent/')
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload()
+    }
+    window.addEventListener('pageshow', restore)
+    return () => window.removeEventListener('pageshow', restore)
+  }, [])
+  const shell = (
+    <ProductShell pathname={pathname} isParent={isParent}>
+      {children}
+    </ProductShell>
+  )
+  return isParent ? shell : <ChildEntry>{shell}</ChildEntry>
+}
+
+function ProductShell({
+  children,
+  pathname,
+  isParent,
+}: PropsWithChildren<{ pathname: string; isParent: boolean }>) {
+  const query = useAppState()
   const router = useRouter()
   const [operation, setOperation] = useState<OperationOptions | null>(null)
   const [goalOpen, setGoalOpen] = useState(false)

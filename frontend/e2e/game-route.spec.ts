@@ -88,7 +88,7 @@ test('existing saves unlock the new routes and all 20 stories can be completed',
   await expect(page.locator('.result .badge')).toContainText('Весь парк открыт')
   await page.getByRole('button', { name: 'Мои значки' }).click()
   await expect(page.getByRole('button', { name: 'Весь парк открыт: получен' })).toBeVisible()
-  await page.request.post('/api/demo')
+  await page.request.post('/api/demo?role=parent')
   expect(
     (await page.request.post('/api/demo/parent', { data: { pin: '0639', setup: true } })).ok(),
   ).toBe(true)

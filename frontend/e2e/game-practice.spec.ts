@@ -39,6 +39,7 @@ test('practice persists, awards one badge, preserves money and resets only game 
   await expect(page.locator('.passport-count')).toHaveText('1 из 6')
   const after = await (await page.request.get('/api/state')).json()
   expect(after).toEqual(before)
+  await page.request.post('/api/demo?role=parent')
   expect(
     (await page.request.post('/api/demo/parent', { data: { pin: '0639', setup: true } })).ok(),
   ).toBe(true)
