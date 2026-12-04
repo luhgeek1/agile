@@ -69,7 +69,7 @@ function OperationForm({
 }) {
   const [kind, setKind] = useState<Kind>(initial.kind ?? 'deposit')
   const [category, setCategory] = useState<Category>(initial.category ?? 'save')
-  const [destination, setDestination] = useState<Category>('spend')
+  const [destination, setDestination] = useState<Category>(category === 'spend' ? 'save' : 'spend')
   const [requestId, setRequestId] = useState(crypto.randomUUID())
   const save = useSave('/transactions')
   const {

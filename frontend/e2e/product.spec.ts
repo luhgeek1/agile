@@ -92,6 +92,20 @@ test('form validation, overdraft prevention, transfer and help expense', async (
   await expect(page.getByTestId('balance-help')).toHaveText(/250\s₽/)
 })
 
+test('transfer from the spend pocket uses the displayed destination', async ({ page }) => {
+  await enter(page)
+  await page.getByRole('button', { name: 'Добавить деньги в «Трачу»' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('tab', { name: 'Перенёс' }).click()
+  await expect(dialog.getByLabel('В какой отсек?')).toHaveValue('save')
+  await dialog.getByRole('button', { name: '50 ₽', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Сохранить действие' }).click()
+  await expect(dialog).not.toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('balance-spend')).toHaveText(/200\s₽/)
+  await expect(page.getByTestId('balance-save')).toHaveText(/1\s300\s₽/)
+})
+
 test('activities, parent progress, feedback validation, persistence, export', async ({ page }) => {
   await enter(page)
   const before = await (await page.request.get('/api/state')).json()
