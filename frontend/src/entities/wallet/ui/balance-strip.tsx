@@ -1,17 +1,17 @@
-import { type AppState, type Category } from '@/shared/api/contracts'
+import type { AppState } from '@/shared/api/contracts'
 import { money } from '@/shared/lib/money'
 
-import { categories } from '../model/categories'
-import { CategoryIcon } from './category-icon'
+import { categories, categoryKeys } from '../model/categories'
+import { Mascot } from './mascot'
 
 export function BalanceStrip({ state }: { state: AppState }) {
   return (
     <div className="balance-strip">
-      {(['save', 'spend', 'help'] as Category[]).map((c) => (
-        <div className={c} key={c}>
-          <CategoryIcon category={c} />
-          <span>{categories[c].title}</span>
-          <strong>{money(state.balances[c])}</strong>
+      {categoryKeys.map((category) => (
+        <div className={category} key={category}>
+          <Mascot category={category} />
+          <span>{categories[category].title}</span>
+          <strong>{money(state.balances[category])}</strong>
         </div>
       ))}
     </div>

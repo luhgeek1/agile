@@ -1247,6 +1247,10 @@ main:focus {
   font-weight: 750;
   flex-wrap: wrap;
 }
+.balance-strip .jar {
+  width: 48px;
+  height: 42px;
+}
 .balance-strip strong {
   font-size: 23px;
   font-weight: 900;
@@ -2406,8 +2410,9 @@ main:focus {
     font-size: 11px;
     border-radius: 16px;
   }
-  .balance-strip svg {
-    width: 20px;
+  .balance-strip .jar {
+    width: 42px;
+    height: 37px;
   }
   .balance-strip strong {
     font-size: 18px;
