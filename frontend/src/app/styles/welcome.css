@@ -157,7 +157,7 @@
 
 @media (max-width: 767px) {
   .welcome-header {
-    min-height: 77px;
+    min-height: 68px;
   }
   .welcome-hero {
     grid-template-columns: 1fr;
@@ -166,6 +166,7 @@
   }
   .welcome-intro h1 {
     font-size: clamp(39px, 9vw, 54px);
+    text-wrap: balance;
   }
   .welcome-intro > p {
     margin-top: 12px;
@@ -173,11 +174,33 @@
   .welcome-action {
     margin-top: 18px;
   }
+  .welcome-role-actions {
+    display: grid;
+    gap: 8px;
+  }
+  .welcome-role-actions .button {
+    justify-content: space-between;
+    min-height: 52px;
+    padding-inline: 18px;
+  }
+  .welcome-role-actions .button:has(.animate-spin) > svg:last-child {
+    display: none;
+  }
+  .welcome-role-actions .animate-spin {
+    order: 1;
+  }
   .welcome-art {
-    width: min(100%, 460px);
-    margin-inline: auto;
+    aspect-ratio: 2.8;
     background-size: 17px 17px;
   }
+  .welcome-art .jar {
+    width: 30%;
+    height: 85%;
+    top: 8%;
+  }
+  .welcome-art .welcome-mascot-save { left: 35%; }
+  .welcome-art .welcome-mascot-help { left: 5%; }
+  .welcome-art .welcome-mascot-spend { right: 5%; }
   .welcome-habits ul {
     gap: 7px;
   }

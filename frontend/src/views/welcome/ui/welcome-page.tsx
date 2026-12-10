@@ -50,7 +50,7 @@ export function WelcomePage() {
                     Я родитель <Users size={20} aria-hidden="true" />
                   </Button>
                 </div>
-                <p>Перед первым входом ребёнка задайте PIN в режиме родителя.</p>
+                <p>Для входа в родительский кабинет понадобится PIN.</p>
                 {start.error && (
                   <p role="alert" className="field-error">
                     {start.error.message}

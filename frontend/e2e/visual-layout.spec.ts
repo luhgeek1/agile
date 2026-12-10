@@ -1,5 +1,24 @@
 import { expect, test } from '@playwright/test'
 
+test('mobile role choices share a full-width column and open the parent gate', async ({ page }) => {
+  await page.goto('/')
+  const child = page.getByRole('button', { name: 'Я ребёнок' })
+  const parent = page.getByRole('button', { name: 'Я родитель' })
+  for (const width of [320, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 640 })
+    const column = (await page.locator('.welcome-intro').boundingBox())!
+    const first = (await child.boundingBox())!
+    const second = (await parent.boundingBox())!
+    expect(first.width).toBeCloseTo(column.width, 0)
+    expect(second.width).toBeCloseTo(column.width, 0)
+    expect(second.x).toBeCloseTo(first.x, 0)
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height)
+    expect(second.y + second.height).toBeLessThan(640)
+  }
+  await parent.click()
+  await expect(page.getByRole('heading', { name: 'Родительский режим' })).toBeVisible()
+})
+
 test('all three balances and the add button fit above mobile navigation on entry', async ({
   page,
 }) => {

@@ -39,7 +39,11 @@ export function SectionCard({
           <span className="pocket-add-label">Добавить</span>
         </button>
       </div>
-      <Link href={`/app?category=${category}#recent`} className="category-history">
+      <Link
+        href={`/app?category=${category}#recent`}
+        className="category-history"
+        aria-label={`Записи отсека «${categories[category].title}»`}
+      >
         Записи <Arrow size={15} />
       </Link>
     </Card>
