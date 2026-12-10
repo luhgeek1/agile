@@ -15,6 +15,8 @@ export function RecentTransactions() {
   const { add } = useProduct()
   const params = useSearchParams()
   const section = useRef<HTMLElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const endOfList = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (window.location.hash === '#recent') {
       section.current?.scrollIntoView()
@@ -47,6 +49,21 @@ export function RecentTransactions() {
     window.history.pushState(null, '', `/app${search ? `?${search}` : ''}#recent`)
   }
   const items = query.data?.pages.flatMap((p) => p.items) ?? []
+  const { fetchNextPage, hasNextPage, isFetching, isPlaceholderData, isError } = query
+  useEffect(() => {
+    if (!hasNextPage || isFetching || isPlaceholderData || isError) return
+    const root = list.current
+    const end = endOfList.current
+    if (!root || !end) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) void fetchNextPage({ cancelRefetch: false })
+      },
+      { root, rootMargin: '0px 0px 16px' },
+    )
+    observer.observe(end)
+    return () => observer.disconnect()
+  }, [category, kind, fetchNextPage, hasNextPage, isFetching, isPlaceholderData, isError])
   return (
     <section id="recent" className="home-recent" aria-labelledby="recent-title" ref={section}>
       <div className="section-heading home-panel-heading">
@@ -78,7 +95,7 @@ export function RecentTransactions() {
           />
         </div>
         <p className="sr-only" role="status">
-          {query.isPending
+          {query.isPending || query.isFetchingNextPage
             ? 'Загружаем записи…'
             : query.isError
               ? 'Записи пока недоступны'
@@ -88,7 +105,7 @@ export function RecentTransactions() {
         </p>
         {query.isPending ? (
           <Loading />
-        ) : query.isError ? (
+        ) : query.isError && !query.isFetchNextPageError ? (
           <ErrorState
             message={query.error.message}
             retry={() => {
@@ -96,25 +113,24 @@ export function RecentTransactions() {
             }}
           />
         ) : items.length ? (
-          <>
-            <div className="history-results" aria-busy={query.isPlaceholderData}>
-              <TransactionJournal items={items} />
-            </div>
-            {query.hasNextPage && (
-              <div className="load-more">
-                <Button
-                  variant="ghost"
-                  busy={query.isFetchingNextPage}
-                  disabled={query.isPlaceholderData}
-                  onClick={() => {
-                    void query.fetchNextPage()
-                  }}
-                >
-                  Показать ещё
-                </Button>
-              </div>
+          <div
+            key={`${category}:${kind}`}
+            ref={list}
+            className="history-results"
+            role="region"
+            aria-label="Записи по операциям"
+            tabIndex={0}
+            aria-busy={isPlaceholderData || query.isFetchingNextPage}
+          >
+            <TransactionJournal items={items} />
+            {hasNextPage && <div ref={endOfList} className="history-end" aria-hidden="true" />}
+            {query.isFetchNextPageError && (
+              <ErrorState
+                message={query.error.message}
+                retry={() => void fetchNextPage({ cancelRefetch: false })}
+              />
             )}
-          </>
+          </div>
         ) : (
           <EmptyState
             title={category || kind ? 'Таких записей пока нет' : 'Записей пока нет'}

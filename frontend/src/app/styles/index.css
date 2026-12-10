@@ -1079,10 +1079,6 @@ main:focus {
   height: 48px;
   border-radius: 16px;
 }
-.load-more {
-  padding: 0 0 25px;
-  text-align: center;
-}
 .history-card + .small-note {
   margin-top: 20px;
 }

@@ -75,7 +75,9 @@ test('old journal links keep both filters through rapid changes, pagination and 
   await kind.selectOption('')
   await expect(page).toHaveURL(/\/app#recent$/)
   await expect(items).toHaveCount(5)
-  await recent.getByRole('button', { name: 'Показать ещё' }).click()
+  await recent.getByRole('region', { name: 'Записи по операциям' }).evaluate((list) => {
+    list.scrollTop = list.scrollHeight
+  })
   await expect(items).toHaveCount(6)
   await page.goBack()
   await expect(kind).toHaveValue('withdraw')
