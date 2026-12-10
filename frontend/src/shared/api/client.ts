@@ -13,7 +13,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       ...options,
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', ...options.headers },
-      signal: options.signal ?? AbortSignal.timeout(12000),
+      signal: options.signal ?? AbortSignal.timeout(30_000),
     })
   } catch {
     throw new ApiError(0, 'Нет связи с копилкой. Проверьте подключение и попробуйте ещё раз.')
