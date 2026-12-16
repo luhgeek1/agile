@@ -1,12 +1,9 @@
 'use client'
 
-import type { Kind, Transaction } from '@/entities/transaction'
-import { TransactionJournal } from '@/entities/transaction'
-import { categories, categoryKeys, type Category } from '@/entities/wallet'
-import { api } from '@/shared/api'
+import { TransactionJournal, useTransactionHistory, type Kind } from '@/entities/transaction'
+import { categories, categoryKeys } from '@/entities/wallet'
 import { Button, Card, EmptyState, ErrorState, Loading, SegmentedControl } from '@/shared/ui'
 import { useProduct } from '@/widgets/product-shell'
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { ChevronDown, Plus } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
@@ -22,25 +19,10 @@ export function RecentTransactions() {
       section.current?.scrollIntoView()
     }
   }, [])
-  const category = categoryKeys.includes(params.get('category') as Category)
-    ? params.get('category')!
-    : ''
-  const kind = ['deposit', 'withdraw', 'transfer'].includes(params.get('kind') as Kind)
-    ? params.get('kind')!
-    : ''
-  const pageSize = 5
-  const query = useInfiniteQuery({
-    queryKey: ['transactions', category, kind],
-    initialPageParam: 0,
-    placeholderData: keepPreviousData,
-    queryFn: ({ pageParam, signal }) =>
-      api<{ items: Transaction[]; has_more: boolean }>(
-        `/transactions?offset=${pageParam}&limit=${pageSize}${category ? `&category=${category}` : ''}${kind ? `&kind=${kind}` : ''}`,
-        { signal },
-      ),
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.has_more ? pages.length * pageSize : undefined,
-  })
+  const category = categoryKeys.find((key) => key === params.get('category')) ?? ''
+  const kinds: Kind[] = ['deposit', 'withdraw', 'transfer']
+  const kind = kinds.find((key) => key === params.get('kind')) ?? ''
+  const query = useTransactionHistory(category, kind)
   const changeFilter = (key: string, value: string) => {
     const next = new URLSearchParams(window.location.search)
     if (value) next.set(key, value)
@@ -140,7 +122,7 @@ export function RecentTransactions() {
                 : 'Добавь первую запись о деньгах в копилке.'
             }
           >
-            <Button onClick={() => add(category ? { category: category as Category } : {})}>
+            <Button onClick={() => add(category ? { category } : {})}>
               <Plus size={19} />
               Добавить действие
             </Button>

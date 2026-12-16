@@ -1,4 +1,5 @@
 import type { Goal } from '@/entities/goal'
+import { stateKey } from '@/entities/demo-session'
 import { useSave } from '@/shared/api'
 import { moneyInput, parseMoney } from '@/shared/lib/money'
 import { Button, FieldError, Modal } from '@/shared/ui'
@@ -36,7 +37,7 @@ export function GoalDialog({
   )
 }
 function GoalForm({ goal, onClose }: { goal: Goal | null; onClose: () => void }) {
-  const save = useSave('/goal', 'PUT')
+  const save = useSave('/goal', { method: 'PUT', invalidate: [stateKey] })
   const {
     register,
     handleSubmit,

@@ -1,5 +1,5 @@
-import type { AppState } from '@/entities/demo-session'
-import type { Kind } from '@/entities/transaction'
+import { stateKey, type AppState } from '@/entities/demo-session'
+import { historyKey, type Kind } from '@/entities/transaction'
 import { categories, categoryKeys, type Category } from '@/entities/wallet'
 import { useSave } from '@/shared/api'
 import { money, parseMoney, today } from '@/shared/lib/money'
@@ -71,7 +71,7 @@ function OperationForm({
   const [category, setCategory] = useState<Category>(initial.category ?? 'save')
   const [destination, setDestination] = useState<Category>(category === 'spend' ? 'save' : 'spend')
   const [requestId, setRequestId] = useState(crypto.randomUUID())
-  const save = useSave('/transactions')
+  const save = useSave('/transactions', { invalidate: [stateKey, historyKey] })
   const {
     register,
     handleSubmit,

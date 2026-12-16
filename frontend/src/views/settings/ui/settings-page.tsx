@@ -1,5 +1,7 @@
 'use client'
 
+import { stateKey } from '@/entities/demo-session'
+import { historyKey } from '@/entities/transaction'
 import { useSave } from '@/shared/api'
 import { Button, Card, Confirm, FieldError, Page, PageHeading } from '@/shared/ui'
 import { useProduct } from '@/widgets/product-shell'
@@ -8,7 +10,7 @@ import { toast } from 'sonner'
 
 export function SettingsPage() {
   const { state } = useProduct()
-  const reset = useSave<{ seeded: boolean }>('/demo/reset')
+  const reset = useSave<{ seeded: boolean }>('/demo/reset', { invalidate: [stateKey, historyKey] })
   const resetDemo = async (seeded: boolean) => {
     try {
       await reset.mutateAsync({ seeded })

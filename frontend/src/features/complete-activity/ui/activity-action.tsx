@@ -1,3 +1,4 @@
+import { stateKey } from '@/entities/demo-session'
 import { useSave } from '@/shared/api'
 import { type Activity } from '@/shared/api/contracts'
 import { dateLabel } from '@/shared/lib/money'
@@ -8,7 +9,10 @@ import { toast } from 'sonner'
 import { ActivityInstructions } from '@/entities/activity'
 
 export function ActivityAction({ activity, onClose }: { activity: Activity; onClose: () => void }) {
-  const save = useSave(`/activities/${activity.id}/complete`, 'PUT')
+  const save = useSave(`/activities/${activity.id}/complete`, {
+    method: 'PUT',
+    invalidate: [stateKey],
+  })
   return (
     <div className="activity-detail">
       <ActivityInstructions activity={activity} />
