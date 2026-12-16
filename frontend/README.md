@@ -91,7 +91,7 @@ npm run preview
 PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 npm run test:e2e
 ```
 
-Отчёт Playwright находится в `frontend/playwright-report`, диагностические файлы — в `frontend/test-results`. Скриншоты сценариев по умолчанию сохраняются в `artifacts/playwright` корня репозитория; абсолютный `PLAYWRIGHT_ARTIFACTS_DIR` позволяет выбрать другую папку.
+Отчёт Playwright находится в `frontend/playwright-report`. Скриншоты и диагностические файлы хранятся в отдельных папках сценариев внутри `frontend/test-results`. Для сохранения снимков отдельно укажите абсолютный путь в `PLAYWRIGHT_ARTIFACTS_DIR`.
 
 ## Парк открытий
 

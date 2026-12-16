@@ -1,7 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-
-const qaDirectory = process.env.PLAYWRIGHT_ARTIFACTS_DIR ?? '../artifacts/playwright'
+import { screenshotPath } from './screenshot-path'
 
 async function enter(page: Page) {
   await page.goto('/')
@@ -76,7 +75,7 @@ test('form validation, overdraft prevention, transfer and help expense', async (
   await dialog.getByLabel('Сколько рублей?', { exact: false }).fill('2000')
   await dialog.getByRole('button', { name: 'Сохранить действие' }).click()
   await expect(dialog.getByText('В этом отсеке не хватает денег.', { exact: false })).toBeVisible()
-  await page.screenshot({ path: `${qaDirectory}/operation-error.png` })
+  await page.screenshot({ path: screenshotPath('operation-error.png') })
   await dialog.getByRole('tab', { name: 'Перенёс' }).click()
   await dialog.getByLabel('Сколько рублей?', { exact: false }).fill('100')
   await dialog.getByLabel('В какой отсек?').selectOption('help')
@@ -229,7 +228,7 @@ for (const width of [320, 360, 390, 430, 768, 820, 1024, 1366, 1440, 1920]) {
       ).toBeTruthy()
       if (width === 390 || width === 1440)
         await page.screenshot({
-          path: `${qaDirectory}/${path.replaceAll('/', '-').slice(1)}-${width}.png`,
+          path: screenshotPath(`${path.replaceAll('/', '-').slice(1)}-${width}.png`),
           fullPage: true,
         })
     }

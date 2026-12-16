@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { screenshotPath } from './screenshot-path'
 
-const directory = process.env.PLAYWRIGHT_ARTIFACTS_DIR ?? '../artifacts/playwright'
 const viewports = [
   [320, 568],
   [360, 800],
@@ -50,7 +50,7 @@ for (const [width, height] of viewports) {
       await fits(page)
       if ([390, 768, 1440].includes(width)) {
         await page.screenshot({
-          path: `${directory}/game-${screen}-${width}-${info.project.name}.png`,
+          path: screenshotPath(`game-${screen}-${width}-${info.project.name}.png`),
           fullPage: true,
         })
       }
