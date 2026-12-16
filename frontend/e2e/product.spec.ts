@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-const qaDirectory = process.env.PLAYWRIGHT_ARTIFACTS_DIR ?? '../artifacts/qa'
+const qaDirectory = process.env.PLAYWRIGHT_ARTIFACTS_DIR ?? '../artifacts/playwright'
 
 async function enter(page: Page) {
   await page.goto('/')

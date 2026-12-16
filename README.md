@@ -47,6 +47,7 @@ docker compose up -d --build --wait
 
 ## Документация
 
+- [Архитектура, путь запроса и карта исходников](docs/architecture.md)
 - [Запуск, тесты, миграции и настройки](docs/development.md)
 - [Функциональность и ограничения демо](IMPLEMENTATION_REPORT.md)
 - [Продуктовый бриф](CONTEXT.md)

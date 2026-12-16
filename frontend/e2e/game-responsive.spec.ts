@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-const directory = process.env.PLAYWRIGHT_ARTIFACTS_DIR ?? '../artifacts/qa'
+const directory = process.env.PLAYWRIGHT_ARTIFACTS_DIR ?? '../artifacts/playwright'
 const viewports = [
   [320, 568],
   [360, 800],
