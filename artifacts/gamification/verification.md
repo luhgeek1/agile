@@ -36,5 +36,3 @@
 - [Задания: desktop](app-activities-1440.png), [телефон](app-activities-390.png).
 
 Проверки выполнялись командой `PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 PLAYWRIGHT_ARTIFACTS_DIR=/tmp/agile-production-qa npm run test:e2e`; после исправлений — с `-- --last-failed`. Отдельный игровой клиент навыка develop-web-game проверял снимки и `render_game_to_text`.
-
-Публикация: изменения отправлены в `origin/main`. Отдельный деплой на VPS/Vercel в этой задаче не выполнялся.

@@ -15,7 +15,6 @@ export default tseslint.config(
       'playwright-report',
       'test-results',
       'artifacts',
-      'doki',
     ],
   },
   js.configs.recommended,

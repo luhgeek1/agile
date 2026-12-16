@@ -4,10 +4,11 @@
 artifacts
 **/playwright-report
 **/test-results
-doki
 backend
-**/.env
-.env
+**/.env*
+**/*.pem
+**/*.key
+**/.vercel
 **/*.tsbuildinfo
 .DS_Store
 **/.next

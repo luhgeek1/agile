@@ -6,6 +6,12 @@ __pycache__/
 .ruff_cache/
 *.pyc
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+/artifacts/
+/kopilka-source.zip
 *.db
 *.db-*
 playwright-report/
