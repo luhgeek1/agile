@@ -145,6 +145,13 @@ test('tasks and recent records fit at narrow widths and align on desktop', async
   for (const width of [320, 360, 390, 768, 1024, 1366, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    const datesFit = await recent.locator('.history-day time').evaluateAll((dates) =>
+      dates.every((date) => {
+        const heading = date.parentElement!
+        return date.getClientRects().length === 1 && heading.scrollWidth <= heading.clientWidth
+      }),
+    )
+    expect(datesFit).toBe(true)
     for (const control of await tasks.getByRole('button').all()) {
       expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     }

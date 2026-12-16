@@ -60,7 +60,7 @@
 }
 .history-day {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 100px minmax(0, 1fr);
   align-items: start;
   column-gap: 10px;
   border-bottom: 1px solid var(--line);
@@ -110,7 +110,7 @@
   height: 1px;
 }
 .history-results[aria-busy=true] { opacity: .84; }
-@container (max-width: 390px) {
+@container (max-width: 414px) {
   .history-day {
     display: block;
     padding-top: 7px;
