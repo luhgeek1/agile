@@ -8,7 +8,7 @@ from app.db.uow import UnitOfWork
 def test_unit_of_work_rolls_back_all_repositories_on_error(database):
     with pytest.raises(RuntimeError, match="cancel"), UnitOfWork(database()) as uow:
         family = uow.families.create()
-        uow.wallets.add(Wallet(family_id=family.id, category="save", balance=100))
+        uow.wallets.create_empty(family.id)
         uow.flush()
         raise RuntimeError("cancel")
     with database() as session:

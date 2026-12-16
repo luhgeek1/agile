@@ -1,6 +1,6 @@
 from app.core.errors import NotFoundError
-from app.db.models import ActivityCompletion
 from app.db.uow import UnitOfWork
+from app.domain.common.clock import now
 from app.domain.education.content import ACTIVITIES
 
 
@@ -12,5 +12,4 @@ class ActivityService:
         if activity_id not in {activity["id"] for activity in ACTIVITIES}:
             raise NotFoundError("Такого задания нет.")
         self._uow.families.lock(family_id)
-        if self._uow.activities.get(family_id, activity_id) is None:
-            self._uow.activities.add(ActivityCompletion(family_id=family_id, activity_id=activity_id))
+        self._uow.activities.complete(family_id, activity_id, now())

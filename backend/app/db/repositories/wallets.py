@@ -2,7 +2,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Wallet
-from app.domain.wallet.models import MAX_BALANCE, Category
+from app.domain.wallet.models import CATEGORIES, MAX_BALANCE, Category
 
 
 class WalletRepository:
@@ -16,8 +16,8 @@ class WalletRepository:
             ).all()
         )
 
-    def add(self, wallet: Wallet) -> None:
-        self._session.add(wallet)
+    def create_empty(self, family_id: str) -> None:
+        self._session.add_all(Wallet(family_id=family_id, category=category) for category in CATEGORIES)
 
     def debit(self, family_id: str, category: Category, amount: int) -> bool:
         result = self._session.execute(

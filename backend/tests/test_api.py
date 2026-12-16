@@ -331,3 +331,28 @@ def test_selecting_a_role_revokes_previous_parent_access(demo, role):
         "unlocked": False,
         "can_setup": False,
     }
+
+
+def test_failed_seed_rolls_back_reset_and_preserves_history(demo, monkeypatch):
+    from app.db.repositories.wallets import WalletRepository
+
+    assert demo.post("/api/transactions", json=payload()).status_code == 201
+    before = state(demo)
+    monkeypatch.setattr(WalletRepository, "credit", lambda *args: False)
+    assert demo.post("/api/demo/reset", json={"seeded": True}).status_code == 409
+    assert state(demo) == before
+
+
+def test_history_has_stable_page_boundaries_when_timestamps_match(demo, database):
+    instant = now()
+    with database() as session:
+        session.execute(update(Transaction).values(occurred_on=instant.date(), created_at=instant))
+        session.commit()
+    ids = []
+    for offset in (0, 2, 4):
+        page = demo.get(f"/api/transactions?offset={offset}&limit=2").json()
+        assert page["has_more"] is (offset < 4)
+        ids.extend(item["id"] for item in page["items"])
+    assert len(set(ids)) == 6
+    assert ids == sorted(ids, reverse=True)
+    assert ids[:5] == [item["id"] for item in state(demo)["recent_transactions"]]

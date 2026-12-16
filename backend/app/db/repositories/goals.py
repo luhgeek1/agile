@@ -9,11 +9,12 @@ class GoalRepository:
     def __init__(self, session: Session):
         self._session = session
 
-    def get(self, family_id: str) -> Goal | None:
-        return self._session.get(Goal, family_id)
+    def get(self, family_id: str) -> GoalDraft | None:
+        goal = self._session.get(Goal, family_id)
+        return GoalDraft(goal.title, goal.target, goal.illustration) if goal else None
 
     def save(self, family_id: str, draft: GoalDraft) -> None:
-        goal = self.get(family_id)
+        goal = self._session.get(Goal, family_id)
         if goal is None:
             self._session.add(
                 Goal(

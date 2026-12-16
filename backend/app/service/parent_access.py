@@ -1,11 +1,11 @@
-from datetime import UTC, timedelta
+from datetime import timedelta
 from hashlib import pbkdf2_hmac, sha256
 from hmac import compare_digest
 from secrets import token_bytes, token_urlsafe
 from typing import Literal, NamedTuple
 
 from app.db.uow import UnitOfWork
-from app.domain.common.clock import now
+from app.domain.common.clock import as_utc, now
 from app.domain.family.models import PARENT_LIFETIME, ParentCredentials
 
 PinFailure = Literal["wrong_pin", "blocked", "setup_changed"]
@@ -22,7 +22,7 @@ def _has_token(family: ParentCredentials, token: str | None) -> bool:
         token
         and family.parent_token_hash
         and family.parent_token_expires_at
-        and family.parent_token_expires_at.replace(tzinfo=UTC) > now()
+        and as_utc(family.parent_token_expires_at) > now()
         and compare_digest(family.parent_token_hash, sha256(token.encode()).hexdigest())
     )
 
@@ -75,7 +75,7 @@ class ParentAccess:
         family: ParentCredentials, pin: str, token: str | None, *, setup: bool
     ) -> tuple[str | None, PinFailure | None]:
         current_time = now()
-        if family.parent_blocked_until and family.parent_blocked_until.replace(tzinfo=UTC) > current_time:
+        if family.parent_blocked_until and as_utc(family.parent_blocked_until) > current_time:
             return None, "blocked"
         if family.parent_blocked_until:
             family.parent_blocked_until = None

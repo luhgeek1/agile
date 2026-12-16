@@ -1,4 +1,5 @@
 import ast
+from importlib.util import resolve_name
 from pathlib import Path
 
 import pytest
@@ -7,12 +8,15 @@ APP = Path(__file__).resolve().parents[1] / "app"
 
 
 def imports(path: Path) -> set[str]:
+    package = ".".join(path.parent.relative_to(APP.parent).parts)
     modules = set()
     for node in ast.walk(ast.parse(path.read_text())):
         if isinstance(node, ast.Import):
             modules.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            modules.add(node.module)
+        elif isinstance(node, ast.ImportFrom):
+            source = resolve_name("." * node.level + (node.module or ""), package)
+            modules.add(source)
+            modules.update(f"{source}.{alias.name}" for alias in node.names)
     return modules
 
 
@@ -20,9 +24,12 @@ def imports(path: Path) -> set[str]:
     "layer,forbidden",
     [
         ("domain", ("fastapi", "starlette", "sqlalchemy", "pydantic", "app.api", "app.db", "app.service")),
-        ("service", ("fastapi", "starlette", "app.api")),
+        (
+            "service",
+            ("fastapi", "starlette", "sqlalchemy", "app.api", "app.db.models", "app.db.repositories"),
+        ),
         ("db", ("fastapi", "starlette", "app.api", "app.service")),
-        ("seeds", ("fastapi", "starlette", "app.api", "app.service")),
+        ("seeds", ("fastapi", "starlette", "sqlalchemy", "app.api", "app.service", "app.db")),
         ("api/v1", ("sqlalchemy", "app.db")),
         ("api/schemas", ("sqlalchemy", "app.db", "app.service")),
     ],
