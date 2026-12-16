@@ -1,6 +1,5 @@
 # Keep internal review material out of source archives.
 /artifacts export-ignore
-/progress.md export-ignore
 /AGENTS.md export-ignore
 /frontend/AGENTS.md export-ignore
 /.gitattributes export-ignore
