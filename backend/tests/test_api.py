@@ -312,3 +312,22 @@ def test_public_timestamps_include_timezone(demo):
     data = state(demo)
     assert data["recent_transactions"][0]["created_at"].endswith(("Z", "+00:00"))
     assert next(a for a in data["activities"] if a["completed_at"])["completed_at"].endswith(("Z", "+00:00"))
+
+
+@pytest.mark.parametrize("role", ["child", "parent"])
+def test_selecting_a_role_revokes_previous_parent_access(demo, role):
+    demo.post("/api/demo?role=parent")
+    assert demo.post("/api/demo/parent", json={"pin": "4821", "setup": True}).status_code == 200
+    family_cookie = demo.cookies.get(COOKIE)
+    previous_token = demo.cookies.get(PARENT_COOKIE)
+
+    assert demo.post(f"/api/demo?role={role}").status_code == 201
+    assert demo.cookies.get(COOKIE) == family_cookie
+    assert demo.cookies.get(PARENT_COOKIE) is None
+    demo.cookies.set(PARENT_COOKIE, previous_token, path="/api")
+    assert demo.get("/api/feedback/export").status_code == 403
+    assert demo.get("/api/demo/parent").json() == {
+        "configured": True,
+        "unlocked": False,
+        "can_setup": False,
+    }

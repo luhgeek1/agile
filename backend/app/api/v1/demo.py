@@ -6,7 +6,6 @@ from fastapi.responses import JSONResponse
 from app.api.cookies import COOKIE, PARENT_COOKIE, clear_parent_cookie, set_demo_cookie, set_parent_cookie
 from app.api.deps import FamilyDep, SettingsDep, UowDep
 from app.api.schemas.demo import DemoOut, ParentPinIn, ParentStatusOut, ResetIn, ResetOut
-from app.core.errors import UnauthorizedError
 from app.service.demo import DemoService
 from app.service.parent_access import ParentAccess
 
@@ -21,21 +20,16 @@ def start_demo(
     uow: UowDep,
     role: Literal["child", "parent"] = "child",
 ):
-    service = DemoService(uow)
-    existing_token = request.cookies.get(COOKIE)
-    token = service.start(existing_token, enabled=settings.demo_enabled)
-    if token is not None:
-        set_demo_cookie(response, token, settings)
     parent_token = request.cookies.get(PARENT_COOKIE)
-    access = ParentAccess(uow)
-    if parent_token:
-        if token is None:
-            access.lock(service.current_family(existing_token).id, parent_token)
+    entry = DemoService(uow).start(
+        request.cookies.get(COOKIE), parent_token, enabled=settings.demo_enabled, as_parent=role == "parent"
+    )
+    if entry.new_token:
+        set_demo_cookie(response, entry.new_token, settings)
+    if entry.setup_token:
+        set_parent_cookie(response, entry.setup_token, settings)
+    elif parent_token:
         clear_parent_cookie(response, settings)
-    if role == "parent":
-        setup_token = access.begin_setup(service.current_family(token or existing_token).id)
-        if setup_token:
-            set_parent_cookie(response, setup_token, settings)
     return {"mode": "demo"}
 
 
@@ -77,11 +71,6 @@ def unlock_parent(
 def lock_parent(request: Request, response: Response, settings: SettingsDep, uow: UowDep):
     token = request.cookies.get(PARENT_COOKIE)
     if token:
-        try:
-            family = DemoService(uow).current_family(request.cookies.get(COOKIE))
-        except UnauthorizedError:
-            pass
-        else:
-            ParentAccess(uow).lock(family.id, token)
+        DemoService(uow).close_parent(request.cookies.get(COOKIE), token)
         clear_parent_cookie(response, settings)
     return {"locked": True}

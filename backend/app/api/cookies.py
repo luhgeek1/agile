@@ -1,7 +1,7 @@
 from fastapi import Response
 
 from app.core.config import Settings
-from app.service.parent_access import ACCESS_AGE_SECONDS
+from app.domain.family.models import DEMO_LIFETIME, PARENT_LIFETIME
 
 COOKIE = "kopilka_demo"
 PARENT_COOKIE = "kopilka_parent"
@@ -11,7 +11,7 @@ def set_demo_cookie(response: Response, token: str, settings: Settings) -> None:
     response.set_cookie(
         COOKIE,
         token,
-        max_age=30 * 24 * 60 * 60,
+        max_age=int(DEMO_LIFETIME.total_seconds()),
         httponly=True,
         secure=settings.cookie_secure,
         samesite="strict",
@@ -23,7 +23,7 @@ def set_parent_cookie(response: Response, token: str, settings: Settings) -> Non
     response.set_cookie(
         PARENT_COOKIE,
         token,
-        max_age=ACCESS_AGE_SECONDS,
+        max_age=int(PARENT_LIFETIME.total_seconds()),
         httponly=True,
         secure=settings.cookie_secure,
         samesite="strict",

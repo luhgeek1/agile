@@ -1,49 +1,58 @@
-from datetime import UTC, timedelta
+from dataclasses import dataclass
 from hashlib import sha256
 from secrets import token_urlsafe
 
 from app.core.errors import ForbiddenError, UnauthorizedError
-from app.db.models import DemoSession, Family
 from app.db.uow import UnitOfWork
 from app.domain.common.clock import now
-from app.domain.family.models import CurrentFamily
+from app.domain.family.models import DEMO_LIFETIME, CurrentFamily
 from app.seeds.runner import seed_family
+from app.service.parent_access import ParentAccess
+
+
+@dataclass(frozen=True, slots=True)
+class DemoEntry:
+    new_token: str | None
+    setup_token: str | None
 
 
 class DemoService:
     def __init__(self, uow: UnitOfWork):
         self._uow = uow
 
-    def current_family(self, token: str | None) -> CurrentFamily:
-        session = self._uow.sessions.get(sha256(token.encode()).hexdigest()) if token else None
-        if session is None or session.expires_at.replace(tzinfo=UTC) < now():
-            raise UnauthorizedError("Демо-сессия закончилась. Откройте демо ещё раз.")
-        family = self._uow.families.get(session.family_id)
-        if family is None:
-            raise UnauthorizedError("Откройте демо ещё раз.")
-        return CurrentFamily(id=family.id, nickname=family.nickname)
+    def _find_family(self, token: str | None) -> CurrentFamily | None:
+        if not token:
+            return None
+        return self._uow.sessions.active_family(sha256(token.encode()).hexdigest(), now())
 
-    def start(self, existing_token: str | None, *, enabled: bool) -> str | None:
+    def current_family(self, token: str | None) -> CurrentFamily:
+        family = self._find_family(token)
+        if family is None:
+            raise UnauthorizedError("Демо-сессия закончилась. Откройте демо ещё раз.")
+        return family
+
+    def start(
+        self, existing_token: str | None, parent_token: str | None, *, enabled: bool, as_parent: bool
+    ) -> DemoEntry:
         if not enabled:
             raise ForbiddenError("Демо сейчас недоступно.")
-        try:
-            self.current_family(existing_token)
-            return None
-        except UnauthorizedError:
-            pass
-        token = token_urlsafe(48)
-        family = Family()
-        self._uow.families.add(family)
-        self._uow.flush()
-        self._uow.sessions.add(
-            DemoSession(
-                token_hash=sha256(token.encode()).hexdigest(),
-                family_id=family.id,
-                expires_at=now() + timedelta(days=30),
+        family = self._find_family(existing_token)
+        new_token = None
+        if family is None:
+            family = self._uow.families.create()
+            new_token = token_urlsafe(48)
+            self._uow.sessions.create(
+                family.id, sha256(new_token.encode()).hexdigest(), now() + DEMO_LIFETIME
             )
-        )
-        seed_family(self._uow, family.id)
-        return token
+            seed_family(self._uow, family.id)
+            parent_token = None
+        setup_token = ParentAccess(self._uow).enter(family.id, parent_token, as_parent=as_parent)
+        return DemoEntry(new_token, setup_token)
+
+    def close_parent(self, token: str | None, parent_token: str) -> None:
+        family = self._find_family(token)
+        if family:
+            ParentAccess(self._uow).enter(family.id, parent_token, as_parent=False)
 
     def reset(self, family_id: str, *, seeded: bool) -> None:
         self._uow.families.lock(family_id)

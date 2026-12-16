@@ -4,11 +4,10 @@ from hmac import compare_digest
 from secrets import token_bytes, token_urlsafe
 from typing import Literal, NamedTuple
 
-from app.db.models import Family
 from app.db.uow import UnitOfWork
 from app.domain.common.clock import now
+from app.domain.family.models import PARENT_LIFETIME, ParentCredentials
 
-ACCESS_AGE_SECONDS = 15 * 60
 PinFailure = Literal["wrong_pin", "blocked", "setup_changed"]
 
 
@@ -18,7 +17,7 @@ class ParentStatus(NamedTuple):
     can_setup: bool
 
 
-def _has_token(family: Family, token: str | None) -> bool:
+def _has_token(family: ParentCredentials, token: str | None) -> bool:
     return bool(
         token
         and family.parent_token_hash
@@ -28,10 +27,10 @@ def _has_token(family: Family, token: str | None) -> bool:
     )
 
 
-def _issue_token(family: Family) -> str:
+def _issue_token(family: ParentCredentials) -> str:
     token = token_urlsafe(32)
     family.parent_token_hash = sha256(token.encode()).hexdigest()
-    family.parent_token_expires_at = now() + timedelta(seconds=ACCESS_AGE_SECONDS)
+    family.parent_token_expires_at = now() + PARENT_LIFETIME
     return token
 
 
@@ -43,14 +42,24 @@ class ParentAccess:
     def __init__(self, uow: UnitOfWork):
         self._uow = uow
 
-    def begin_setup(self, family_id: str) -> str | None:
-        family = self._uow.families.get_for_update(family_id)
-        return _issue_token(family) if family.parent_pin_hash is None else None
+    def enter(self, family_id: str, token: str | None, *, as_parent: bool) -> str | None:
+        """End previous access and decide whether to start PIN setup under one lock."""
+        if not token and not as_parent:
+            return None
+        with self._uow.families.edit_parent(family_id) as family:
+            if as_parent and family.parent_pin_hash is None:
+                return _issue_token(family)
+            if (
+                token
+                and family.parent_token_hash
+                and compare_digest(family.parent_token_hash, sha256(token.encode()).hexdigest())
+            ):
+                family.parent_token_hash = None
+                family.parent_token_expires_at = None
+            return None
 
     def status(self, family_id: str, token: str | None) -> ParentStatus:
-        family = self._uow.families.get(family_id)
-        if family is None:
-            return ParentStatus(False, False, False)
+        family = self._uow.families.parent_credentials(family_id)
         configured = family.parent_pin_hash is not None
         valid = _has_token(family, token)
         return ParentStatus(configured, configured and valid, not configured and valid)
@@ -58,7 +67,13 @@ class ParentAccess:
     def unlock(
         self, family_id: str, pin: str, token: str | None, *, setup: bool
     ) -> tuple[str | None, PinFailure | None]:
-        family = self._uow.families.get_for_update(family_id)
+        with self._uow.families.edit_parent(family_id) as family:
+            return self._check_pin(family, pin, token, setup=setup)
+
+    @staticmethod
+    def _check_pin(
+        family: ParentCredentials, pin: str, token: str | None, *, setup: bool
+    ) -> tuple[str | None, PinFailure | None]:
         current_time = now()
         if family.parent_blocked_until and family.parent_blocked_until.replace(tzinfo=UTC) > current_time:
             return None, "blocked"
@@ -83,13 +98,3 @@ class ParentAccess:
 
         family.parent_failed_attempts = 0
         return _issue_token(family), None
-
-    def lock(self, family_id: str, token: str | None) -> None:
-        if not token:
-            return
-        family = self._uow.families.get_for_update(family_id)
-        if family.parent_token_hash and compare_digest(
-            family.parent_token_hash, sha256(token.encode()).hexdigest()
-        ):
-            family.parent_token_hash = None
-            family.parent_token_expires_at = None
